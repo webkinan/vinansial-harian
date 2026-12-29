@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
+import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { LayoutDashboard, ListOrdered, PlusCircle } from 'lucide-react';
 import {
   createTransaction,
   deleteTransaction,
   fetchTransactions,
   updateTransaction,
 } from './api';
-import SummaryCards from './components/SummaryCards';
-import TransactionForm from './components/TransactionForm';
-import TransactionList from './components/TransactionList';
+import DashboardPage from './pages/DashboardPage';
+import AddTransactionPage from './pages/AddTransactionPage';
+import HistoryPage from './pages/HistoryPage';
 import { getCurrentMonth } from './utils/format';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Ringkasan', icon: LayoutDashboard, end: true },
+  { to: '/catat', label: 'Catat', icon: PlusCircle },
+  { to: '/riwayat', label: 'Riwayat', icon: ListOrdered },
+];
 
 export default function App() {
   const [transactions, setTransactions] = useState([]);
@@ -86,13 +94,33 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h1 className="text-lg font-semibold text-slate-900">Vinansial</h1>
             <p className="text-xs text-slate-500">
               Catatan pemasukan & pengeluaran harian
             </p>
           </div>
+
+          <nav className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition sm:flex-initial ${
+                    isActive
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -103,23 +131,43 @@ export default function App() {
           </div>
         )}
 
-        <SummaryCards summary={summary} />
-
-        <TransactionForm
-          onSubmit={handleSaveTransaction}
-          editingTransaction={editingTransaction}
-          onCancelEdit={() => setEditingTransaction(null)}
-          submitting={submitting}
-        />
-
-        <TransactionList
-          transactions={transactions}
-          filters={filters}
-          onFilterChange={setFilters}
-          onEdit={(item) => setEditingTransaction(item)}
-          onDelete={handleDeleteTransaction}
-          loading={loading}
-        />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <DashboardPage
+                summary={summary}
+                transactions={transactions}
+                loading={loading}
+              />
+            }
+          />
+          <Route
+            path="/catat"
+            element={
+              <AddTransactionPage
+                onSubmit={handleSaveTransaction}
+                editingTransaction={editingTransaction}
+                onCancelEdit={() => setEditingTransaction(null)}
+                submitting={submitting}
+              />
+            }
+          />
+          <Route
+            path="/riwayat"
+            element={
+              <HistoryPage
+                transactions={transactions}
+                filters={filters}
+                onFilterChange={setFilters}
+                onEdit={(item) => setEditingTransaction(item)}
+                onDelete={handleDeleteTransaction}
+                loading={loading}
+              />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
     </div>
   );

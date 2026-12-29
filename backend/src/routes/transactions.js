@@ -79,7 +79,7 @@ router.get('/', async (req, res, next) => {
     const { whereClause, params } = buildFilterClause(req.query);
 
     const [rows] = await pool.query(
-      `SELECT id, type, CAST(amount AS DOUBLE) AS amount, category, description, transaction_date, created_at, updated_at
+      `SELECT id, type, amount, category, description, transaction_date, created_at, updated_at
        FROM transactions
        ${whereClause}
        ORDER BY transaction_date DESC, id DESC`,
@@ -126,7 +126,7 @@ router.post('/', async (req, res, next) => {
     );
 
     const [rows] = await pool.query(
-      `SELECT id, type, CAST(amount AS DOUBLE) AS amount, category, description, transaction_date, created_at, updated_at
+      `SELECT id, type, amount, category, description, transaction_date, created_at, updated_at
        FROM transactions
        WHERE id = ?`,
       [result.insertId]
@@ -163,7 +163,7 @@ router.put('/:id', async (req, res, next) => {
     }
 
     const [rows] = await pool.query(
-      `SELECT id, type, CAST(amount AS DOUBLE) AS amount, category, description, transaction_date, created_at, updated_at
+      `SELECT id, type, amount, category, description, transaction_date, created_at, updated_at
        FROM transactions
        WHERE id = ?`,
       [id]
